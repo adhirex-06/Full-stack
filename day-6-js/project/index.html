@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Marks Entry Form </title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Student Marks Entry</h2>
+
+        <input type="text" id="name" placeholder="Student Name" />
+        <input type="text" id="regNo" placeholder="Register Number" />
+        <input type="number" id="mark" placeholder="Mark (0 - 100)" />
+        <button onclick="addStudent()">Submit</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Register No</th>
+                    <th>Mark</th>
+                </tr>
+            </thead>
+            <tbody id="studentTable"></tbody>
+        </table>
+
+        <div class="analysis" id="analysis">
+            <p><strong>Average:</strong> -</p>
+            <p><strong>Highest:</strong> -</p>
+            <p><strong>Lowest:</strong> -</p>
+        </div>
+        <button onclick="processGrades()">Process Grades</button>
+
+     
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Original</th>
+                    <th>After Bonus</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="processedTable"></tbody>
+        </table>
+
+        <button onclick="downloadJSON()">Download Result JSON</button>
+    </div>
+    
+
+    <script src="./script.js"></script>
+</body>
+</html>

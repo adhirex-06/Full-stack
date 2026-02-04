@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Grade Calculator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f5;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 6px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #0d6efd;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #084298;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #363434;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #0d6efd;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Student Grade Calculator</h1>
+
+<div class="container">
+
+    <input type="text" id="name" placeholder="Student Name">
+    <input type="text" id="dept" placeholder="Department">
+
+    <h3>Enter Marks</h3>
+
+    <input type="number" class="mark" placeholder="DBMS">
+    <input type="number" class="mark" placeholder="DSA">
+    <input type="number" class="mark" placeholder="ML">
+    <input type="number" class="mark" placeholder="Deep Learning">
+    <input type="number" class="mark" placeholder="DM & DW">
+    <input type="number" class="mark" placeholder="DAA">
+
+    <button onclick="calculate()">Calculate Result</button>
+
+    <table id="subjectTable">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Marks</th>
+                <th>Grade</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <table id="finalTable">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Dept</th>
+                <th>Total Marks</th>
+                <th>Average</th>
+                <th>CGPA</th>
+                <th>Final Grade</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+</div>
+
+<script>
+    class Student {
+        constructor(name, dept, subjects, marks) {
+            this.name = name;
+            this.dept = dept;
+            this.subjects = subjects;
+            this.marks = marks;
+        }
+
+        totalMarks() {
+            return this.marks.reduce((sum, m) => sum + m, 0);
+        }
+
+        average() {
+            return this.totalMarks() / this.marks.length;
+        }
+
+        cgpa() {
+            return (this.average() / 10).toFixed(2);
+        }
+
+        finalGrade() {
+            return this.getGrade(this.average());
+        }
+
+        getGrade(mark) {
+            if (mark >= 90) return "A+";
+            if (mark >= 80) return "A";
+            if (mark >= 70) return "B";
+            if (mark >= 60) return "C";
+            if (mark >= 50) return "D";
+            return "Fail";
+        }
+    }
+
+    function calculate() {
+        const name = document.getElementById("name").value;
+        const dept = document.getElementById("dept").value;
+
+        const subjects = ["DBMS", "DSA", "ML", "Deep Learning", "DM & DW", "DAA"];
+
+        const marks = Array.from(document.querySelectorAll(".mark"))
+            .map(input => Number(input.value));
+
+        if (marks.some(m => m <= 0 || m > 100)) {
+            alert("Enter valid marks between 1 and 100");
+            return;
+        }
+
+        const student = new Student(name, dept, subjects, marks);
+
+        let subjectRows = "";
+        subjects.forEach((sub, i) => {
+            subjectRows += `
+                <tr>
+                    <td>${sub}</td>
+                    <td>${marks[i]}</td>
+                    <td>${student.getGrade(marks[i])}</td>
+                </tr>
+            `;
+        });
+
+        document.querySelector("#subjectTable tbody").innerHTML = subjectRows;
+
+        document.querySelector("#finalTable tbody").innerHTML = `
+            <tr>
+                <td>${student.name}</td>
+                <td>${student.dept}</td>
+                <td>${student.totalMarks()}</td>
+                <td>${student.average().toFixed(2)}</td>
+                <td>${student.cgpa()}</td>
+                <td>${student.finalGrade()}</td>
+            </tr>
+        `;
+    }
+</script>
+
+</body>
+</html>
+

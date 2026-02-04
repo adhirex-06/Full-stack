@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Student Marks Entry Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0);
+        }
+
+        input,
+        button {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table,
+        th,
+        td {
+            border: 1px solid #ccc;
+        }
+
+        th,
+        td {
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        .analysis {
+            margin-top: 15px;
+            background: #e9f5ff;
+            padding: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Student Marks Entry</h2>
+
+        <input type="text" id="name" placeholder="Student Name" />
+        <input type="text" id="regNo" placeholder="Register Number" />
+        <input type="number" id="mark" placeholder="Mark (0 - 100)" />
+        <button onclick="addStudent()">Submit</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Register No</th>
+                    <th>Mark</th>
+                </tr>
+            </thead>
+            <tbody id="studentTable"></tbody>
+        </table>
+
+        <div class="analysis" id="analysis">
+            <p><strong>Average:</strong> -</p>
+            <p><strong>Highest:</strong> -</p>
+            <p><strong>Lowest:</strong> -</p>
+        </div>
+    </div>
+
+    <script>
+        let students = [];
+
+        function addStudent() {
+            const name = document.getElementById("name").value.trim();
+            const regNo = document.getElementById("regNo").value.trim();
+            const mark = Number(document.getElementById("mark").value);
+
+            if (name === "" || regNo === "" || isNaN(mark)) {
+                alert("All fields are required");
+                return;
+            }
+
+            if (mark < 0 || mark > 100) {
+                alert("Mark must be between 0 and 100");
+                return;
+            }
+
+            const student = {
+                name,
+                regNo,
+                mark,
+            };
+
+            students.push(student);
+
+            displayTable();
+            calculateAnalysis();
+
+            document.getElementById("name").value = "";
+            document.getElementById("regNo").value = "";
+            document.getElementById("mark").value = "";
+        }
+
+        function displayTable() {
+            const tableBody = document.getElementById("studentTable");
+            tableBody.innerHTML = "";
+
+            students.forEach((student) => {
+                const row = `
+                <tr>
+                    <td>${student.name}</td>
+                    <td>${student.regNo}</td>
+                    <td>${student.mark}</td>
+                </tr>
+            `;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        function calculateAnalysis() {
+            const marks = students.map((s) => s.mark);
+
+            const total = marks.reduce((sum, m) => sum + m, 0);
+            const avg = (total / marks.length).toFixed(2);
+            const highest = Math.max(...marks);
+            const lowest = Math.min(...marks);
+
+            document.getElementById("analysis").innerHTML = `
+            <p><strong>Average:</strong> ${avg}</p>
+            <p><strong>Highest:</strong> ${highest}</p>
+            <p><strong>Lowest:</strong> ${lowest}</p>
+        `;
+        }
+    </script>
+</body>
+
+</html>

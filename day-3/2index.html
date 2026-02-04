@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Grade Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        input {
+            margin: 5px;
+        }
+        table {
+            border-collapse: collapse;
+            margin-top: 20px;
+            width: 100%;
+        }
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        button {
+            margin-top: 10px;
+            padding: 6px 12px;
+        }
+    </style>
+</head>
+<body>
+<center><h2>Student Grade Tracker</h2></center>
+
+
+<form >
+    <input type="text" id="name" placeholder="Student Name" >
+    <input type="number" id="mark1" placeholder=" PHY MARK " >
+    <input type="number" id="mark2" placeholder="CHE Mark" >
+    <input type="number" id="mark3" placeholder=" MAT Mark ">
+    <br>
+    <button type="button" onclick="addStudent()">Add Student</button>
+    <input type="reset" >
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Mark 1</th>
+            <th>Mark 2</th>
+            <th>Mark 3</th>
+            <th>Total</th>
+            <th>Average</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody">
+       
+    </tbody>
+</table>
+
+
+
+</body>
+</html>

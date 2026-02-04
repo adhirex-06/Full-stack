@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+<input id="inputbox" onkeyup="change()">
+
+<h1 id="result"></h1>
+
+<script>
+    var inputt = document.getElementById("inputbox");
+    var resultt = document.getElementById("result");
+
+    function change() {
+        resultt.textContent = inputt.value;
+    }
+</script>
+
+    
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Marks Entry Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+
+        th, td {
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        .analysis {
+            margin-top: 15px;
+            background: #e9f5ff;
+            padding: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Student Marks Entry</h2>
+
+    <input type="text" id="name" placeholder="Student Name">
+    <input type="text" id="regNo" placeholder="Register Number">
+    <input type="number" id="mark" placeholder="Mark (0 - 100)">
+    <button onclick="addStudent()">Submit</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Register No</th>
+                <th>Mark</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+    </table>
+
+    <div class="analysis" id="analysis">
+        <p><strong>Average:</strong> -</p>
+        <p><strong>Highest:</strong> -</p>
+        <p><strong>Lowest:</strong> -</p>
+    </div>
+</div>
+
+<!-- <script>
+    // Declare an array to store all student objects
+    let students = [];
+
+    // Function to add a student when submit button is clicked
+    function addStudent() {
+
+        // Get value from input field with id "name"
+        const name = document.getElementById("name").value.trim();
+
+        // Get value from input field with id "regNo"
+        const regNo = document.getElementById("regNo").value.trim();
+
+        // Get mark value and convert it to Number
+        const mark = Number(document.getElementById("mark").value);
+
+        // Validation: check if any field is empty
+        if (name === "" || regNo === "" || isNaN(mark)) {
+            alert("All fields are required");
+            return; // stop function execution
+        }
+
+        // Validation: check mark range
+        if (mark < 0 || mark > 100) {
+            alert("Mark must be between 0 and 100");
+            return; // stop function execution
+        }
+
+        // Create a student object using object literal
+        const student = {
+            name,   // student name
+            regNo,  // register number
+            mark    // student mark
+        };
+
+        // Add student object to students array
+        students.push(student);
+
+        // Call function to display data in table
+        displayTable();
+
+        // Call function to calculate average, highest, lowest
+        calculateAnalysis();
+
+        // Clear input fields after submission
+        document.getElementById("name").value = "";
+        document.getElementById("regNo").value = "";
+        document.getElementById("mark").value = "";
+    }
+
+    // Function to display student data in table
+    function displayTable() {
+
+        // Get table body element
+        const tableBody = document.getElementById("studentTable");
+
+        // Clear previous table rows
+        tableBody.innerHTML = "";
+
+        // Loop through each student object in array
+        students.forEach(student => {
+
+            // Create table row using template literals
+            const row = `
+                <tr>
+                    <td>${student.name}</td>
+                    <td>${student.regNo}</td>
+                    <td>${student.mark}</td>
+                </tr>
+            `;
+
+            // Add row to table body
+            tableBody.innerHTML += row;
+        });
+    }
+
+    // Function to calculate average, highest and lowest marks
+    function calculateAnalysis() {
+
+        // Create new array of marks using map()
+        const marks = students.map(s => s.mark);
+
+        // Calculate total marks using reduce()
+        const total = marks.reduce((sum, m) => sum + m, 0);
+
+        // Calculate average
+        const avg = (total / marks.length).toFixed(2);
+
+        // Find highest mark
+        const highest = Math.max(...marks);
+
+        // Find lowest mark
+        const lowest = Math.min(...marks);
+
+        // Display analysis results using DOM manipulation
+        document.getElementById("analysis").innerHTML = `
+            <p><strong>Average:</strong> ${avg}</p>
+            <p><strong>Highest:</strong> ${highest}</p>
+            <p><strong>Lowest:</strong> ${lowest}</p>
+        `;
+    }
+</script> -->
+
+
+
+
+
+<script>
+    // Array to store student objects
+    let students = [];
+
+    // Function to add student details
+    function addStudent() {
+
+        // Read input values
+        const name = document.getElementById("name").value.trim();
+        const regNo = document.getElementById("regNo").value.trim();
+        const mark = Number(document.getElementById("mark").value);
+
+        // Check for empty fields
+        if (name === "" || regNo === "" || isNaN(mark)) {
+            alert("All fields are required");
+            return;
+        }
+
+        // Check mark range
+        if (mark < 0 || mark > 100) {
+            alert("Mark must be between 0 and 100");
+            return;
+        }
+
+        // Check if register number already exists using some()
+        const exists = students.some(student => student.regNo === regNo);
+
+        // If register number already exists, stop
+        if (exists) {
+            alert("Register number already exists!");
+            return;
+        }
+
+        // Create student object
+        const student = {
+            name,   // student name
+            regNo,  // unique register number
+            mark    // student mark
+        };
+
+        // Add student to array
+        students.push(student);
+
+        // Update table and analysis
+        displayTable();
+        calculateAnalysis();
+
+        // Clear input fields
+        document.getElementById("name").value = "";
+        document.getElementById("regNo").value = "";
+        document.getElementById("mark").value = "";
+    }
+
+    // Function to display students in table
+    function displayTable() {
+        const tableBody = document.getElementById("studentTable");
+        tableBody.innerHTML = "";
+
+        students.forEach(student => {
+            const row = `
+                <tr>
+                    <td>${student.name}</td>
+                    <td>${student.regNo}</td>
+                    <td>${student.mark}</td>
+                </tr>
+            `;
+            tableBody.innerHTML += row;
+        });
+    }
+
+    // Function to calculate average, highest, lowest marks
+    function calculateAnalysis() {
+        const marks = students.map(s => s.mark);
+
+        const total = marks.reduce((sum, m) => sum + m, 0);
+        const avg = (total / marks.length).toFixed(2);
+
+        const highest = Math.max(...marks);
+        const lowest = Math.min(...marks);
+
+        document.getElementById("analysis").innerHTML = `
+            <p><strong>Average:</strong> ${avg}</p>
+            <p><strong>Highest:</strong> ${highest}</p>
+            <p><strong>Lowest:</strong> ${lowest}</p>
+        `;
+    }
+</script>
+
+
+
+</body>
+</html>

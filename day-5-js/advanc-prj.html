@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Student Marks Entry Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        input,
+        button {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table,
+        th,
+        td {
+            border: 1px solid #ccc;
+        }
+
+        th,
+        td {
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        .analysis {
+            margin-top: 15px;
+            background: #e9f5ff;
+            padding: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Student Marks Entry</h2>
+
+        <input type="text" id="name" placeholder="Student Name" />
+        <input type="text" id="regNo" placeholder="Register Number" />
+        <input type="number" id="mark" placeholder="Mark (0 - 100)" />
+        <button onclick="addStudent()">Submit</button>
+
+        <!-- ORIGINAL TABLE -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Register No</th>
+                    <th>Mark</th>
+                </tr>
+            </thead>
+            <tbody id="studentTable"></tbody>
+        </table>
+
+        <div class="analysis" id="analysis">
+            <p><strong>Average:</strong> -</p>
+            <p><strong>Highest:</strong> -</p>
+            <p><strong>Lowest:</strong> -</p>
+        </div>
+
+        <!-- NEW PROCESS BUTTON -->
+        <button onclick="processGrades()">Process Grades</button>
+
+        <!-- PROCESSED TABLE -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Original</th>
+                    <th>After Bonus</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="processedTable"></tbody>
+        </table>
+
+        <button onclick="downloadJSON()">Download Result JSON</button>
+    </div>
+
+   <script>
+    // Array to store entered student details
+let students = [];
+
+// Array to store processed (bonus + pass) results
+let processedResults = [];
+
+// Function to add a new student
+function addStudent() {
+
+    // Get and trim input values (remove extra spaces)
+    const name = document.getElementById("name").value.trim();
+    const regNo = document.getElementById("regNo").value.trim();
+
+    // Convert mark input to Number
+    const mark = Number(document.getElementById("mark").value);
+
+    // Validation: check empty fields or invalid number
+    if (name === "" || regNo === "" || isNaN(mark)) {
+        alert("All fields are required");
+        return; // stop function if validation fails
+    }
+
+    // Validation: mark range check
+    if (mark < 0 || mark > 100) {
+        alert("Mark must be between 0 and 100");
+        return; // stop execution
+    }
+
+    // Push student object into students array
+    students.push({ name, regNo, mark });
+
+    // Update table UI
+    displayTable();
+
+    // Calculate average, highest, lowest
+    calculateAnalysis();
+
+    // Clear input fields after submission
+    document.getElementById("name").value = "";
+    document.getElementById("regNo").value = "";
+    document.getElementById("mark").value = "";
+}
+
+// Function to display students in table
+function displayTable() {
+
+    // Select table body
+    const tableBody = document.getElementById("studentTable");
+
+    // Clear previous rows
+    tableBody.innerHTML = "";
+
+    // Loop through students array
+    students.forEach(s => {
+
+        // Add a new row for each student
+        tableBody.innerHTML += `
+            <tr>
+                <td>${s.name}</td>
+                <td>${s.regNo}</td>
+                <td>${s.mark}</td>
+            </tr>`;
+    });
+}
+
+// Function to calculate analysis values
+function calculateAnalysis() {
+
+    // Extract only marks using map()
+    const marks = students.map(s => s.mark);
+
+    // Calculate total using reduce()
+    const total = marks.reduce((sum, m) => sum + m, 0);
+
+    // Calculate average
+    const avg = (total / marks.length).toFixed(2);
+
+    // Display results
+    document.getElementById("analysis").innerHTML = `
+        <p><strong>Average:</strong> ${avg}</p>
+        <p><strong>Highest:</strong> ${Math.max(...marks)}</p>
+        <p><strong>Lowest:</strong> ${Math.min(...marks)}</p>`;
+}
+
+/* ==========================================
+   ASYNC FUNCTION TO PROCESS GRADES
+   Uses async / await, map, filter, reduce
+========================================== */
+async function processGrades() {
+
+    // Convert students array to JSON and simulate fetch
+    const response = await fetch(
+        "data:application/json," + encodeURIComponent(JSON.stringify(students))
+    );
+
+    // Parse JSON response
+    const data = await response.json();
+
+    // MAP: apply 10% bonus to marks
+    const withBonus = data.map(s => ({
+        name: s.name,
+        original: s.mark,
+        bonus: Math.min(s.mark * 1.1, 100) // limit max to 100
+    }));
+
+    // FILTER: select only passing students (> 60)
+    const passed = withBonus.filter(s => s.bonus > 60);
+
+    // REDUCE: calculate average of passed students
+    const avg = passed.reduce((sum, s) => sum + s.bonus, 0) / (passed.length || 1);
+
+    // Store final processed results
+    processedResults = passed.map(s => ({
+        ...s,
+        status: "PASS"
+    }));
+
+    // Display processed table
+    displayProcessed();
+
+    // Show average alert
+    alert("Processed Average: " + avg.toFixed(2));
+}
+
+// Function to display processed results table
+function displayProcessed() {
+
+    // Select processed table body
+    const body = document.getElementById("processedTable");
+
+    // Clear old rows
+    body.innerHTML = "";
+
+    // Loop and add rows
+    processedResults.forEach(s => {
+        body.innerHTML += `
+        <tr>
+            <td>${s.name}</td>
+            <td>${s.original}</td>
+            <td>${s.bonus.toFixed(2)}</td>
+            <td>${s.status}</td>
+        </tr>`;
+    });
+}
+
+// Function to download processed results as JSON file
+function downloadJSON() {
+
+    // Convert object to formatted JSON string
+    const json = JSON.stringify(processedResults, null, 2);
+
+    // Create blob (file-like object)
+    const blob = new Blob([json], { type: "application/json" });
+
+    // Create temporary download link
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "student_results.json";
+
+    // Trigger file download
+    link.click();
+}
+
+   </script>
+</body>
+
+</html>
